@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_DOWNLOAD = 10 * 1024 * 1024
 SELECT_GROUP = "节点选择"
 AUTO_GROUP = "自动选择"
+DIRECT_GROUP = "🎯 全球直连"
+REJECT_GROUP = "🛑 全球拦截"
 PUBLIC_TYPES = {"ss", "ssr", "socks5", "http", "vmess", "vless", "trojan", "hysteria", "hysteria2", "anytls"}
 NODE_FIELDS = {
     "type", "server", "port", "cipher", "alterId", "obfs", "obfs-param",
@@ -139,6 +141,21 @@ def collect_proxies(urls):
 
 def build_config(proxies):
     names = [proxy["name"] for proxy in proxies]
+    service_choices = [SELECT_GROUP, AUTO_GROUP, DIRECT_GROUP, *names]
+    service_groups = {
+        "🎥 NETFLIX": service_choices,
+        "⛔️ 广告拦截": [REJECT_GROUP, DIRECT_GROUP, SELECT_GROUP],
+        "🌍 国外媒体": service_choices,
+        "🌏 国内媒体": [DIRECT_GROUP, SELECT_GROUP],
+        "Ⓜ️ 微软服务": [DIRECT_GROUP, SELECT_GROUP, AUTO_GROUP, *names],
+        "📲 电报信息": service_choices,
+        "🍎 苹果服务": service_choices,
+        DIRECT_GROUP: ["DIRECT"],
+        REJECT_GROUP: ["REJECT", "DIRECT"],
+        "🐟 漏网之鱼": service_choices,
+    }
+    rules = (ROOT / "scripts" / "routing_rules.txt").read_text(encoding="utf-8").splitlines()
+    china_cidrs = (ROOT / "scripts" / "china_cidrs.txt").read_text(encoding="utf-8").splitlines()
     return {
         "port": 7890,
         "socks-port": 7891,
@@ -155,12 +172,19 @@ def build_config(proxies):
                 "lazy": True,
                 "proxies": names,
             },
+            *[
+                {"name": name, "type": "select", "proxies": list(choices)}
+                for name, choices in service_groups.items()
+            ],
         ],
-        "rules": [
-            "DOMAIN,localhost,DIRECT",
-            "GEOIP,LAN,DIRECT",
-            f"MATCH,{SELECT_GROUP}",
-        ],
+        "rule-providers": {
+            "china-ip": {
+                "type": "inline",
+                "behavior": "ipcidr",
+                "payload": [cidr for cidr in china_cidrs if cidr and not cidr.startswith("#")],
+            },
+        },
+        "rules": [rule for rule in rules if rule and not rule.startswith("#")],
     }
 
 

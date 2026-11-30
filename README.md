@@ -16,6 +16,12 @@ https://raw.githubusercontent.com/yuercl/BestClash/main/proxies.yaml
 
 配置默认选择「自动选择」代理组，客户端可以按你所在网络的延迟重新选择。公开节点由第三方运营，请避免通过它们传输敏感数据。
 
+## 分组与自动分流
+
+导入订阅后使用客户端的「规则」模式。局域网、中国大陆地址、国内媒体和微软服务默认直连。Netflix、国外媒体、Telegram、苹果服务及未命中规则的流量默认走「节点选择」。广告规则默认拦截。可以在客户端为各服务组改选节点或直连。
+
+分流规则和中国大陆 IP 段随订阅内置。规则沿用原仓库的匹配顺序，同一服务的不同域名可命中不同规则。 [原仓库的分流配置](https://github.com/PuddinCat/BestClash/blob/7ae2c3311490c604f7f8cb2119dbe5db5384ec8e/proxies.yaml) · [MetaCubeX 中国大陆 IP 段](https://github.com/MetaCubeX/meta-rules-dat/blob/013293aee016d9d2e9d4999cffbae91445dd38f3/geo/geoip/cn.list)
+
 ## 怎么测
 
 1. 逐个下载并解析[公开订阅来源](scripts/sources.txt)，去重后用 Mihomo 校验节点配置。
