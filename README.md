@@ -2,7 +2,7 @@
 
 [![更新状态](https://github.com/yuercl/BestClash/actions/workflows/main.yaml/badge.svg)](https://github.com/yuercl/BestClash/actions/workflows/main.yaml)
 
-每 6 小时对公开节点测速，发布最多 100 个三次探测均成功的节点。适用于 Mihomo（Clash Meta）客户端。
+每天北京时间 02:17，GitHub Actions 在云端自动测速并更新订阅，每次最多发布 100 个三次探测均成功的节点。适用于 Mihomo（Clash Meta）客户端。
 
 ## 订阅
 
@@ -22,7 +22,7 @@ https://raw.githubusercontent.com/yuercl/BestClash/main/proxies.yaml
 2. 通过每个候选节点请求 Google 的 HTTPS 204 测试页。首轮延迟最低的最多 300 个节点再测两次，单次超时为 3.5 秒。
 3. 三次均返回 HTTP 204 的节点按延迟中位数排序。发布最多 100 个，并在榜单中标注测试时间、环境和结果数量。遇到整批失败时保留上一版。
 
-榜单衡量测速环境到测试页的往返延迟。下载速度和本地延迟取决于你的网络。
+榜单显示 GitHub Actions 运行环境经节点访问测试页的往返延迟。你所在网络的延迟和下载速度可能不同。
 
 ## 发布范围
 

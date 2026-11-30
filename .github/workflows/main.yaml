@@ -1,7 +1,7 @@
 name: Rank and publish Clash nodes
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 18 * * *" # 02:17 Asia/Shanghai (UTC+8)
   workflow_dispatch:
 
 permissions:

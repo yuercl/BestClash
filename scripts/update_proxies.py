@@ -195,7 +195,7 @@ def write_ranking(path, ranked, checked, reachable, location):
     lines = [
         "# 节点延迟榜",
         "",
-        f"测试时间 **{timestamp}** · 测试环境 **{location}**",
+        f"测速时间 **{timestamp}** · 测速环境 **{location}**",
         "",
         f"测速 **{checked}** 个节点，首轮成功 **{reachable}** 个，发布 **{len(ranked)}** 个。",
         "",
@@ -235,7 +235,7 @@ def main():
         except (OSError, subprocess.TimeoutExpired) as error:
             sys.exit(f"Could not run Mihomo validation ({type(error).__name__}). Existing configuration retained.")
         ranking = workdir / "ranking.md"
-        location = "GitHub Actions" if os.environ.get("GITHUB_ACTIONS") == "true" else "本地运行环境"
+        location = "GitHub Actions 云端" if os.environ.get("GITHUB_ACTIONS") == "true" else "本地运行环境"
         write_ranking(ranking, ranked, checked, reachable, location)
         os.replace(candidate, output)
         os.replace(ranking, args.ranking)
