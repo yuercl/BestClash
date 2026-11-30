@@ -17,7 +17,7 @@
 | 7 | VMESS-6c26e741a4bd | 44 ms |
 | 8 | SS-2b6511b7421a | 60 ms |
 | 9 | SS-316955220d8b | 60 ms |
-| 10 | HYSTERIA2-32650cff20b0 | 61 ms |
+| 10 | HYSTERIA2-988f4c5ac375 | 61 ms |
 | 11 | VLESS-42bb6e811705 | 62 ms |
 | 12 | VLESS-50ca95ef345d | 64 ms |
 | 13 | VLESS-fd892269c477 | 65 ms |
@@ -100,7 +100,7 @@
 | 90 | SS-431cc5eb68e5 | 177 ms |
 | 91 | VMESS-e8efe21e1077 | 204 ms |
 | 92 | HYSTERIA2-ee6926c44978 | 205 ms |
-| 93 | HYSTERIA2-c1a48f8a0504 | 217 ms |
+| 93 | HYSTERIA2-b4ed83d6cd71 | 217 ms |
 | 94 | HYSTERIA2-1da8b5a04ad1 | 219 ms |
 | 95 | HYSTERIA2-5f483da6d6de | 219 ms |
 | 96 | HYSTERIA2-495e0804acec | 220 ms |

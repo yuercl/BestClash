@@ -22,10 +22,20 @@ SELECT_GROUP = "节点选择"
 AUTO_GROUP = "自动选择"
 PUBLIC_TYPES = {"ss", "ssr", "socks5", "http", "vmess", "vless", "trojan", "hysteria", "hysteria2", "anytls"}
 NODE_FIELDS = {
-    "type", "server", "port", "uuid", "password", "cipher", "alterId", "obfs", "obfs-param",
-    "obfs-password", "protocol", "protocol-param", "auth", "auth-str", "up", "down", "tls",
+    "type", "server", "port", "cipher", "alterId", "obfs", "obfs-param",
+    "protocol", "protocol-param", "up", "down", "tls",
     "skip-cert-verify", "servername", "sni", "alpn", "client-fingerprint", "fingerprint",
     "network", "flow", "encryption", "packet-encoding", "udp", "tfo",
+}
+CREDENTIAL_FIELDS = {
+    "ss": {"password"},
+    "ssr": {"password"},
+    "vmess": {"uuid"},
+    "vless": {"uuid"},
+    "trojan": {"password"},
+    "hysteria": {"auth", "auth-str"},
+    "hysteria2": {"password", "obfs-password"},
+    "anytls": {"password"},
 }
 TRANSPORT_FIELDS = {
     "ws-opts": {"path", "max-early-data", "early-data-header-name"},
@@ -78,7 +88,10 @@ def sanitize_proxy(node):
         return None
     if node.get("username") or node.get("plugin") or node.get("dialer-proxy"):
         return None
-    clean = {key: value for key, value in node.items() if key in NODE_FIELDS}
+    fields = NODE_FIELDS | CREDENTIAL_FIELDS.get(kind, set())
+    clean = {key: value for key, value in node.items() if key in fields}
+    if kind == "hysteria" and clean.get("auth"):
+        clean.pop("auth-str", None)
     for section, fields in TRANSPORT_FIELDS.items():
         options = node.get(section)
         if not isinstance(options, dict):
@@ -91,6 +104,15 @@ def sanitize_proxy(node):
             if host:
                 clean[section]["headers"] = {"Host": host}
     return clean
+
+
+def canonical_proxy(node):
+    return yaml.safe_dump(node, allow_unicode=True, sort_keys=True)
+
+
+def named_proxy(node, canonical):
+    identifier = hashlib.sha256(canonical.encode()).hexdigest()[:12]
+    return {"name": f"{node['type'].upper()}-{identifier}", **node}
 
 
 def collect_proxies(urls):
@@ -106,12 +128,11 @@ def collect_proxies(urls):
                 node = sanitize_proxy(raw)
                 if not node:
                     continue
-                key = yaml.safe_dump(node, allow_unicode=True, sort_keys=True)
+                key = canonical_proxy(node)
                 if key in used:
                     continue
                 used.add(key)
-                identifier = hashlib.sha256(key.encode()).hexdigest()[:12]
-                proxies.append({"name": f"{node['type'].upper()}-{identifier}", **node})
+                proxies.append(named_proxy(node, key))
             print(f"Source {index}: kept {len(proxies) - before} of {len(nodes)} nodes")
     return proxies
 

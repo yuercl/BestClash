@@ -73,8 +73,7 @@ proxies:
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: HYSTERIA2-32650cff20b0
-  auth: d088405a-7e24-48c7-851d-5a4b48aa9e2e
+- name: HYSTERIA2-988f4c5ac375
   password: d088405a-7e24-48c7-851d-5a4b48aa9e2e
   port: 34473
   server: asb.arlozhang.qzz.io
@@ -827,8 +826,7 @@ proxies:
   sni: hysteria.udpgw.com
   tls: false
   type: hysteria2
-- name: HYSTERIA2-c1a48f8a0504
-  auth: 900c8c92-1979-4c7c-8f2f-63e87d53d8fe
+- name: HYSTERIA2-b4ed83d6cd71
   password: 900c8c92-1979-4c7c-8f2f-63e87d53d8fe
   port: 13337
   server: uk-tube-01.stre4m.net
@@ -901,7 +899,7 @@ proxy-groups:
   - VMESS-6c26e741a4bd
   - SS-2b6511b7421a
   - SS-316955220d8b
-  - HYSTERIA2-32650cff20b0
+  - HYSTERIA2-988f4c5ac375
   - VLESS-42bb6e811705
   - VLESS-50ca95ef345d
   - VLESS-fd892269c477
@@ -984,7 +982,7 @@ proxy-groups:
   - SS-431cc5eb68e5
   - VMESS-e8efe21e1077
   - HYSTERIA2-ee6926c44978
-  - HYSTERIA2-c1a48f8a0504
+  - HYSTERIA2-b4ed83d6cd71
   - HYSTERIA2-1da8b5a04ad1
   - HYSTERIA2-5f483da6d6de
   - HYSTERIA2-495e0804acec
@@ -1009,7 +1007,7 @@ proxy-groups:
   - VMESS-6c26e741a4bd
   - SS-2b6511b7421a
   - SS-316955220d8b
-  - HYSTERIA2-32650cff20b0
+  - HYSTERIA2-988f4c5ac375
   - VLESS-42bb6e811705
   - VLESS-50ca95ef345d
   - VLESS-fd892269c477
@@ -1092,7 +1090,7 @@ proxy-groups:
   - SS-431cc5eb68e5
   - VMESS-e8efe21e1077
   - HYSTERIA2-ee6926c44978
-  - HYSTERIA2-c1a48f8a0504
+  - HYSTERIA2-b4ed83d6cd71
   - HYSTERIA2-1da8b5a04ad1
   - HYSTERIA2-5f483da6d6de
   - HYSTERIA2-495e0804acec
