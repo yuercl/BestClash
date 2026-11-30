@@ -1,30 +1,44 @@
-name: Fetch from server
+name: Rank and publish Clash nodes
 on:
   schedule:
-    - cron: "10,40 * * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+concurrency:
+  group: update-proxies-${{ github.ref }}
+
 jobs:
   scrape:
     runs-on: ubuntu-latest
+    timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v3
-      - name: Config Github
-        run: |
-          git config --local user.email "actions@github.com"
-          git config --local user.name "GitHub Actions"
-      - name: Just Do It
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install validation tools
         env:
-          PROXIES_URL: ${{ secrets.PROXIES_URL }}
+          MIHOMO_VERSION: v1.19.34
+          MIHOMO_SHA256: 0c07340a01408d033dda4088ea2a4c1e4d82aeed7b2f84f7c046e93b6ff3290c
         run: |
-          timeout 10 curl -f "https://api.star-history.com/svg?repos=PuddinCat/BestClash&type=Date" > /tmp/stars.svg && mv /tmp/stars.svg .
-          curl $PROXIES_URL > proxies.yaml
-          ret=$?
-          length=$(wc -l < proxies.yaml)
-          if (( ret == 0 )) && (( length >= 10 )); then 
-            git add . && git commit -m 'Update: '"$(date)" && git push || echo 'nothing to push'
-          else
-            echo error
+          python -m pip install PyYAML==6.0.2
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            "https://github.com/MetaCubeX/mihomo/releases/download/$MIHOMO_VERSION/mihomo-linux-amd64-v1-$MIHOMO_VERSION.gz" \
+            --output "$RUNNER_TEMP/mihomo.gz"
+          echo "$MIHOMO_SHA256  $RUNNER_TEMP/mihomo.gz" | sha256sum --check
+          gzip -dc "$RUNNER_TEMP/mihomo.gz" > "$RUNNER_TEMP/mihomo"
+          chmod +x "$RUNNER_TEMP/mihomo"
+      - name: Test nodes and validate Top 100 subscription
+        run: python -u scripts/update_proxies.py --mihomo "$RUNNER_TEMP/mihomo"
+      - name: Publish changed subscription
+        run: |
+          git add -- proxies.yaml ranking.md
+          if git diff --cached --quiet -- proxies.yaml ranking.md; then
+            exit 0
           fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Clash Top 100"
+          git push

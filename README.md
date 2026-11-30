@@ -1,54 +1,31 @@
-# 🚀BestClash
+# BestClash · 公开节点延迟 Top 100
 
-🐱免费Clash代理！自动从网上爬取最快的代理，每30分钟更新！
+[![更新状态](https://github.com/yuercl/BestClash/actions/workflows/main.yaml/badge.svg)](https://github.com/yuercl/BestClash/actions/workflows/main.yaml)
 
-# 订阅地址
+每 6 小时对公开节点测速，发布最多 100 个三次探测均成功的节点。适用于 Mihomo（Clash Meta）客户端。
 
-github
+## 订阅
 
-```text
-https://raw.githubusercontent.com/PuddinCat/BestClash/refs/heads/main/proxies.yaml
-```
-
-国内镜像，来自项目[CF-Workers-GitHub-Proxy](https://github.com/Geekertao/CF-Workers-GitHub-Proxy)
+把这个地址粘贴到客户端的订阅配置里。
 
 ```text
-https://ghfile.geekertao.top/https://github.com/PuddinCat/BestClash/blob/main/proxies.yaml
+https://raw.githubusercontent.com/yuercl/BestClash/main/proxies.yaml
 ```
 
-# 使用方法（安卓）
+[查看最新延迟榜](ranking.md) · [下载配置](https://raw.githubusercontent.com/yuercl/BestClash/main/proxies.yaml) · [Android 客户端](https://github.com/MetaCubeX/ClashMetaForAndroid/releases)
 
-下载安装[clash meta for android](https://github.com/MetaCubeX/ClashMetaForAndroid/releases)
+配置默认选择「自动选择」代理组，客户端可以按你所在网络的延迟重新选择。公开节点由第三方运营，请避免通过它们传输敏感数据。
 
-如果下不动可以点[这里](https://ghfile.geekertao.top/https://github.com/MetaCubeX/ClashMetaForAndroid/releases/download/v2.11.7/cmfa-2.11.7-meta-universal-release.apk)从国内服务器下载...
+## 怎么测
 
-然后在配置里填入上面的地址就行了
+1. 逐个下载并解析[公开订阅来源](scripts/sources.txt)，去重后用 Mihomo 校验节点配置。
+2. 通过每个候选节点请求 Google 的 HTTPS 204 测试页。首轮延迟最低的最多 300 个节点再测两次，单次超时为 3.5 秒。
+3. 三次均返回 HTTP 204 的节点按延迟中位数排序。发布最多 100 个，并在榜单中标注测试时间、环境和结果数量。遇到整批失败时保留上一版。
 
-[![Star History Chart](./stars.svg)](https://www.star-history.com/#PuddinCat/BestClash&Date)
+榜单衡量测速环境到测试页的往返延迟。下载速度和本地延迟取决于你的网络。
 
-# 鸣谢
+## 发布范围
 
-感谢国内镜像及以下所有代理来源
+只汇总仓库中列出的公开订阅。节点使用匿名编号，移除来源标签、推广链接和非必要请求头。订阅仍包含客户端连通公开节点所需的地址和认证参数。
 
-```
-https://cdn.jsdelivr.net/gh/vxiaov/free_proxies@main/clash/clash.provider.yaml
-https://freenode.openrunner.net/uploads/20240807-clash.yaml
-https://raw.githubusercontent.com/Misaka-blog/chromego_merge/main/sub/merged_proxies_new.yaml
-https://raw.githubusercontent.com/MrMohebi/xray-proxy-grabber-telegram/master/collected-proxies/clash-meta/all.yaml
-https://raw.githubusercontent.com/NiceVPN123/NiceVPN/main/Clash.yaml
-https://raw.githubusercontent.com/aiboboxx/clashfree/main/clash.yml
-https://raw.githubusercontent.com/anaer/Sub/main/clash.yaml
-https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.yml
-https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/clash.yml
-https://raw.githubusercontent.com/ermaozi01/free_clash_vpn/main/subscribe/clash.yml
-https://raw.githubusercontent.com/lagzian/SS-Collector/main/mix_clash.yaml
-https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.yml
-https://raw.githubusercontent.com/mfuu/v2ray/master/clash.yaml
-https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.yml
-https://raw.githubusercontent.com/ronghuaxueleng/get_v2/main/pub/combine.yaml
-https://raw.githubusercontent.com/ts-sf/fly/main/clash
-https://raw.githubusercontent.com/yaney01/Yaney01/main/temporary
-https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/base64/mix
-https://raw.githubusercontent.com/zhangkaiitugithub/passcro/main/speednodes.yaml
-https://tt.vg/freeclash
-```
+基于 [PuddinCat/BestClash](https://github.com/PuddinCat/BestClash)。感谢[所有公开订阅提供者](scripts/sources.txt)。
