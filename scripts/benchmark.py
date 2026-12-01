@@ -7,6 +7,8 @@ import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import quote, urlencode
 
 import yaml
@@ -99,12 +101,15 @@ def measure(path, proxy):
 
 
 def rank_proxies(proxies, workdir, mihomo):
-    with ThreadPoolExecutor(max_workers=WORKERS) as executor:
+    with (
+        TemporaryDirectory(prefix="bestclash-", dir="/tmp") as socket_dir,
+        ThreadPoolExecutor(max_workers=WORKERS) as executor,
+    ):
         test_proxies = [p for p in executor.map(benchmark_proxy, proxies) if p]
         if not test_proxies:
             return [], 0, 0
         print(f"Testing {len(test_proxies)} nodes with publicly routable addresses", flush=True)
-        path = workdir / "controller.sock"
+        path = Path(socket_dir) / "controller.sock"
         config = workdir / "benchmark.yaml"
         config.write_text(yaml.safe_dump({
             "external-controller-unix": str(path),

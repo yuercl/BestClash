@@ -6,10 +6,12 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from functools import partial
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
+from urllib.request import ProxyHandler, Request, build_opener, urlopen
 
 import yaml
 
@@ -60,10 +62,31 @@ class SubscriptionLoader(yaml.SafeLoader):
         return super().construct_document(node)
 
 
-def fetch_proxies(url):
+def download_proxy_url(value):
+    if not value:
+        return ""
+    try:
+        url = urlsplit(value)
+        if (
+            url.scheme == "http"
+            and url.hostname
+            and url.port != 0
+            and url.path in ("", "/")
+            and not (url.query or url.fragment)
+        ):
+            return value
+    except ValueError:
+        pass
+    raise argparse.ArgumentTypeError("use an HTTP/mixed proxy URL such as http://127.0.0.1:7890")
+
+
+def fetch_proxies(url, download_proxy=""):
     try:
         request = Request(url, headers={"User-Agent": "clash.meta"})
-        with urlopen(request, timeout=20) as response:
+        open_url = urlopen
+        if download_proxy:
+            open_url = build_opener(ProxyHandler({"http": download_proxy, "https": download_proxy})).open
+        with open_url(request, timeout=20) as response:
             body = response.read(MAX_DOWNLOAD + 1)
         if len(body) > MAX_DOWNLOAD:
             return [], "response exceeds 10 MiB"
@@ -117,11 +140,12 @@ def named_proxy(node, canonical):
     return {"name": f"{node['type'].upper()}-{identifier}", **node}
 
 
-def collect_proxies(urls):
+def collect_proxies(urls, download_proxy=""):
     proxies = []
     used = set()
+    fetch = partial(fetch_proxies, download_proxy=download_proxy)
     with ThreadPoolExecutor(max_workers=8) as executor:
-        for index, (nodes, error) in enumerate(executor.map(fetch_proxies, urls), 1):
+        for index, (nodes, error) in enumerate(executor.map(fetch, urls), 1):
             if error:
                 print(f"Source {index}: skipped ({error})")
                 continue
@@ -237,12 +261,15 @@ def main():
     parser.add_argument("--mihomo", default="mihomo")
     parser.add_argument("--output", type=Path, default=ROOT / "proxies.yaml")
     parser.add_argument("--ranking", type=Path, default=ROOT / "ranking.md")
+    parser.add_argument(
+        "--download-proxy", type=download_proxy_url, default=os.environ.get("BESTCLASH_DOWNLOAD_PROXY", "")
+    )
     args = parser.parse_args()
 
     output = args.output.resolve()
     lines = (ROOT / "scripts" / "sources.txt").read_text(encoding="utf-8").splitlines()
     urls = [line for line in lines if line and not line.startswith("#")]
-    proxies = collect_proxies(urls)
+    proxies = collect_proxies(urls, args.download_proxy)
     if not proxies:
         sys.exit("No usable subscription nodes. Existing configuration retained.")
 
